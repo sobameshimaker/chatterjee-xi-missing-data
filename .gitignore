@@ -53,3 +53,11 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# 計算の結果（反復ごとの結果・集計・図・ログ）は公開の対象にしない
+*.rds
+results/
+plots/
+tables/
+log/
+.DS_Store
