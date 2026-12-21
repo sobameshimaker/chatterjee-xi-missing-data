@@ -21,9 +21,9 @@ Yの一部が欠測したデータからChatterjeeの順位相関係数ξを推�
 | 4-2 (7) | 新しいmiceの用意、モデル間の推定値の相関 | [4_common_methods/4-2-7_random_numbers/](4_common_methods/4-2-7_random_numbers/) | — |
 | 5 | 検討1：ξと他の相関・依存指標の比較 | [5_study1/](5_study1/) | Table 5、Figure 4・5 |
 | 6 | 検討2：PMMでξが過大推定される原因の特定 | [6_study2/](6_study2/) | Table 6・7、Figure 6 |
-| 7-3 (1) | 検討3：ξの点推定と区間推定 | [7_study3/7-3-1_xi/](7_study3/7-3-1_xi/) | Table 8〜11、Figure 7〜12 |
+| 7-3 (1) | 検討3：ξの点推定と区間推定 | [7_study3/7-3-1_xi/](7_study3/7-3-1_xi/) | Table 8〜11、Figure 7〜11 |
 | 7-3 (2) | 検討3：ξ以外の推定対象 | [7_study3/7-3-2_other_estimands/](7_study3/7-3-2_other_estimands/) | Table 12・13 |
-| 7-3 (3) | 検討3：欠測率が高い場合 | [7_study3/7-3-3_high_missing_rate/](7_study3/7-3-3_high_missing_rate/) | Table 14、Figure 13 |
+| 7-3 (3) | 検討3：欠測率が高い場合 | [7_study3/7-3-3_high_missing_rate/](7_study3/7-3-3_high_missing_rate/) | Table 14、Figure 12 |
 | 7-3 (4) | 検討3：独立性の検定 | [7_study3/7-3-4_independence_test/](7_study3/7-3-4_independence_test/) | Table 15・16 |
 | 7-3 (5) | 検討3：関係の形と強さを変えた場合 | [7_study3/7-3-5_other_relationships/](7_study3/7-3-5_other_relationships/) | Table 17 |
 | 9 | 課題と展望：midastouchとの比較 | [9_midastouch/](9_midastouch/) | — |
@@ -89,7 +89,7 @@ Rscript 6_study2/03_summarise.R
 - 計算の結果（反復ごとの結果、集計、図）は含みません。含まれるCSVは真値（`4_common_methods/4-2-1_true_values/truth_values.csv`）だけです。
 - 論文の計算は作業の順に分かれたコードで行い、公開にあたって論文の章と節に合わせて整理しました。整理したコードは、次の2つで確かめました。シミュレーション全体を整理後のコードで計算し直してはいません。
   - 計算：各シミュレーションで一部の反復と条件を計算し直し、論文で使った反復ごとの結果と一致すること
-  - 集計：論文で使った反復ごとの結果を読み込み、論文の表の値（Table 1・4〜17）と図（Figure 1〜13）が再現されること
+  - 集計：論文で使った反復ごとの結果を読み込み、論文の表の値（Table 1・4〜17）と図（Figure 1〜12）が再現されること
 - 計算時間（Table 2）は計測した値なので、計算機と実行のたびに変わります。
 - 多重代入の区間（`02_run_intervals.R --part=all`）は、論文では500反復を予定し、時間の上限までに計算が終わった482反復（一部の条件は481反復）を使いました。
 - 補正した標準PMMの点推定は、論文ではmice 3.20.0で計算しました。このコードでは標準PMMと同じ実行の中で計算するので、Xが連続な3モデルではmice 3.19.0を使います（代入値は2つの版で同じです）。

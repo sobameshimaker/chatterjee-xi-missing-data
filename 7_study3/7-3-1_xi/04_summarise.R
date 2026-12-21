@@ -1,4 +1,4 @@
-# 7-3 (1) ξ の点推定と区間推定の集計：Table 8〜11、Figure 7〜12
+# 7-3 (1) ξ の点推定と区間推定の集計：Table 8〜11、Figure 7〜11
 #   点推定は 01、多重代入の区間は 02 の結果。完全データとリストワイズ削除の区間は 01 の結果
 #   使い方：Rscript 7_study3/7-3-1_xi/04_summarise.R → results/
 source("4_common_methods/functions/load.R", encoding = "UTF-8")
@@ -61,7 +61,7 @@ t11 <- row_order(S[S$model == "Poisson" & S$n == 1000 & S$rate %in% c(0, 0.3) & 
 write_csv(cbind(condition = cell_name(t11$mech, t11$dir), label = unname(method_labels[t11$method]),
                 t11[c("bias", "rmse", "cover", "width", "bias_mcse", "rmse_mcse", "cover_mcse", "width_mcse", "reps", "interval_reps")]), out("table11.csv"))
 
-# ---- Figure 12 の注：観測個体が少ないために除いた部分標本の割合 ----
+# ---- Figure 11 の注：観測個体が少ないために除いた部分標本の割合 ----
 excl <- by_group(raw_all, key, function(d) data.frame(excluded = mean(d$sub_rule / (d$sub_valid + d$sub_rule + d$sub_fail))))
 write_csv(excl[order(-excl$excluded), ], out("excluded_subsamples.csv"))
 
@@ -86,61 +86,23 @@ save_figure(fig_beta("cover", "95% 信頼区間の被覆率", hline = 0.95, band
                      y_axis = scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25), labels = function(x) nz(x))), out("figure08.png"), height = 12)
 save_figure(fig_beta("width", "95% 信頼区間の区間幅", reference = TRUE), out("figure09.png"), height = 12)
 
-# ---- Figure 10：zip plot（線形、n = 1000、欠測率 .3） ----
-cols <- c(key, "repetition", "est", "lo", "hi")
-limits <- function(d, type) {
-  if (type == "rubin") { d$lo <- d$rubin_lo; d$hi <- d$rubin_hi } else {
-    half <- stats::qnorm(0.975) * sqrt(d$sub_var)
-    d$lo <- d$est - half
-    d$hi <- d$est + half
-  }
-  d[cols]
-}
-theta <- truth_of("Linear", "xi")
-zc <- data.frame(mech = c("MCAR", "MAR", "MAR"), dir = c("NONE", "LEFT", "RIGHT"), beta = c(0, 2, 2), cell_lab = c("MCAR", "MAR-LEFT\nβ=2", "MAR-RIGHT\nβ=2"))
-cov_cols <- c("真値を含む" = "#a8a6a0", "真値を含まない" = "#d6402b")
-z <- rbind(limits(raw_point %>% filter(method == "listwise", model == "Linear", n == 1000, rate == 0.3), "rubin"),
-           limits(add_corrected_rows(raw_beta2) %>% filter(model == "Linear"), "sub")) %>%
-  inner_join(zc, by = c("mech", "dir", "beta")) %>%
-  mutate(covers = lo <= theta & theta <= hi, ratio = abs(est - theta) / ((hi - lo) / 2)) %>%
-  group_by(cell_lab, method) %>% mutate(centile = rank(ratio, ties.method = "first") / n(), cover = mean(covers), se = sqrt(cover * (1 - cover) / n())) %>% ungroup() %>%
-  mutate(cov_f = factor(ifelse(covers, "真値を含む", "真値を含まない"), levels = names(cov_cols)), cell_f = factor(cell_lab, levels = zc$cell_lab),
-         meth_f = factor(meth_lab[method], levels = meth_lab))
-zl <- z %>% distinct(cell_f, meth_f, cover, se) %>% mutate(lo = cover - 1.96 * se, hi = cover + 1.96 * se, txt = sprintf("被覆率 %s\n[%s, %s]", nz(cover, 3), nz(lo, 3), nz(hi, 3)))
-p <- ggplot(z) +
-  geom_segment(aes(x = lo - theta, xend = hi - theta, y = centile, yend = centile, colour = cov_f), linewidth = 0.12, alpha = 0.9) +
-  geom_vline(xintercept = 0, colour = ink$primary, linewidth = 0.35) +
-  geom_hline(data = zl, aes(yintercept = lo), colour = ink$secondary, linewidth = 0.25) +
-  geom_hline(data = zl, aes(yintercept = hi), colour = ink$secondary, linewidth = 0.25) +
-  geom_hline(yintercept = 0.95, colour = ink$primary, linewidth = 0.35, linetype = "22") +
-  geom_label(data = zl, aes(label = txt), x = -Inf, y = 0.5, hjust = -0.04, vjust = 0.5, size = 2.8, family = font_family,
-             colour = ink$secondary, fill = ink$surface, label.size = 0, lineheight = 0.95) +
-  facet_grid(meth_f ~ cell_f, labeller = labeller(meth_f = function(v) sub("^(リストワイズ|補正した|重複なし|ベイズ)\\s*", "\\1\n", v))) +
-  scale_colour_manual(values = cov_cols, name = NULL) +
-  scale_y_continuous(breaks = c(0, 0.25, 0.5, 0.75, 0.95), labels = c("0", ".25", ".50", ".75", ".95")) +
-  scale_x_continuous(breaks = c(-0.1, 0, 0.1), labels = c("−0.1", "0", "0.1")) +
-  guides(colour = guide_legend(override.aes = list(linewidth = 1.2))) + base_theme +
-  theme(panel.spacing.x = grid::unit(0.9, "lines"), strip.text.y = element_text(angle = 0, hjust = 0, lineheight = 0.95)) +
-  labs(x = sprintf("95%% 信頼区間 − 真値（縦の実線 = 真値 %s）", nz(theta, 3)), y = "|推定値 − 真値| ÷ 区間の半幅 の分位")
-save_figure(p, out("figure10.png"), height = 16)
-
-# ---- Figure 11：標準PMMと重複なしPMMのバイアスの差（連続 3 モデルの平均、n = 1000）。注の、共有ペアの寄与（標準PMM − 補正した標準PMM）と割合 ----
+# ---- Figure 10：標準PMMと重複なしPMMのバイアスの差（連続 3 モデルの平均、n = 1000）。注の、共有ペアの寄与（標準PMM − 補正した標準PMM）と割合 ----
 shared <- by_group(raw_point[raw_point$method == "pmm_d5", ], key, function(d) data.frame(q_shared = mean(d$q_shared)))
-d11 <- point %>% filter(model %in% continuous_models, n == 1000, method %in% c("pmm_d5", "pmm_adj", "corrected")) %>%
+d10 <- point %>% filter(model %in% continuous_models, n == 1000, method %in% c("pmm_d5", "pmm_adj", "corrected")) %>%
   select(all_of(key), bias) %>% pivot_wider(names_from = method, values_from = bias) %>%
   left_join(shared %>% select(-method), by = setdiff(key, "method")) %>%
   group_by(rate, mech, dir, beta) %>% summarise(difference = mean(pmm_d5 - pmm_adj), contribution = mean(pmm_d5 - corrected), q_shared = mean(q_shared), .groups = "drop")
-write_csv(as.data.frame(d11), out("figure11.csv"))
-D <- expand_mcar(d11) %>% mutate(dir_f = factor(dir, levels = c("LEFT", "RIGHT"), labels = c("LEFT（小さい側ほど欠測）", "RIGHT（大きい側ほど欠測）")),
+write_csv(as.data.frame(d10), out("figure10.csv"))
+D <- expand_mcar(d10) %>% mutate(dir_f = factor(dir, levels = c("LEFT", "RIGHT"), labels = c("LEFT（小さい側ほど欠測）", "RIGHT（大きい側ほど欠測）")),
                                 rate_f = factor(rate_lab(rate)), bx = beta_pos(beta))
 p <- ggplot(D, aes(x = bx, y = difference, colour = rate_f, shape = rate_f)) +
   geom_hline(yintercept = 0, colour = ink$axis, linewidth = 0.3) + geom_line(linewidth = 0.5) + geom_point(size = 1.4) + facet_grid(mech ~ dir_f) + beta_axis +
   scale_colour_manual(values = setNames(c(ink$secondary, ink$muted), rate_lab(study_rates)), name = NULL) +
   scale_shape_manual(values = setNames(c(16, 17), rate_lab(study_rates)), name = NULL) +
   labs(x = "β（欠測の強さ）", y = "ξ のバイアスの差（標準 PMM − 重複なし PMM）") + base_theme
-save_figure(p, out("figure11.png"), height = 9.5)
+save_figure(p, out("figure10.png"), height = 9.5)
 
-# ---- Figure 12：MCAR の被覆率と n（モデル別） ----
+# ---- Figure 11：MCAR の被覆率と n（モデル別） ----
 D <- S %>% filter(mech == "MCAR") %>% mutate(method_f = factor(meth_lab[method], levels = meth_lab), model_f = factor(mod_lab[model], levels = mod_lab), rate_f = rate_lab(rate))
 ref <- crossing(S %>% filter(method == "complete") %>% select(model, n, cover), rate_f = unique(D$rate_f)) %>% mutate(model_f = factor(mod_lab[model], levels = mod_lab))
 p <- ggplot(D, aes(x = n, y = cover, colour = method_f, shape = method_f)) +
@@ -152,4 +114,4 @@ p <- ggplot(D, aes(x = n, y = cover, colour = method_f, shape = method_f)) +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2), labels = function(x) nz(x)) + scale_meth(m3) + two_row_legend +
   labs(x = "標本サイズ n", y = "95% 信頼区間の被覆率（MCAR）") + base_theme +
   theme(panel.spacing.x = grid::unit(0.9, "lines"), axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
-save_figure(p, out("figure12.png"), height = 10)
+save_figure(p, out("figure11.png"), height = 10)

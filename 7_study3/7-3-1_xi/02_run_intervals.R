@@ -1,7 +1,7 @@
 # 7-3 (1) ξ の点推定と区間推定：多重代入の 95% 信頼区間（標準PMM、補正した標準PMM、重複なしPMM、ベイズ線形回帰）
-#   --part=beta2：連続 3 モデル、n = 1000、欠測率 .3、MCAR と β = 2 の条件、1000 反復（Table 8〜10、Figure 10）
+#   --part=beta2：連続 3 モデル、n = 1000、欠測率 .3、MCAR と β = 2 の条件、1000 反復（Table 8〜10）
 #                 部分標本による区間（200 個）と、Rubin のルールによる区間（500 個のサブサンプリング）
-#   --part=all  ：01_run_point_estimates.R と同じ全条件（Table 11、Figure 8・9・12）。部分標本による区間だけ
+#   --part=all  ：01_run_point_estimates.R と同じ全条件（Table 11、Figure 8・9・11）。部分標本による区間だけ
 #                 論文では 500 反復を予定し、時間の上限（--max-hours）までに終わった 482 反復（一部の条件は 481 反復）を使った
 #   使い方（どちらも mice 3.20.0）：
 #     R_LIBS=~/R/mice-new Rscript 7_study3/7-3-1_xi/02_run_intervals.R --part=beta2 --workers=30

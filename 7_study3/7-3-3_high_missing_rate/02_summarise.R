@@ -1,5 +1,5 @@
-# 7-3 (3) 欠測率が高い場合の集計：Table 14、Figure 13 と、補正した標準PMMの ξn の平均
-#   使い方：Rscript 7_study3/7-3-3_high_missing_rate/02_summarise.R → results/table14.csv、figure13.png、mean_xi.csv
+# 7-3 (3) 欠測率が高い場合の集計：Table 14、Figure 12 と、補正した標準PMMの ξn の平均
+#   使い方：Rscript 7_study3/7-3-3_high_missing_rate/02_summarise.R → results/table14.csv、figure12.png、mean_xi.csv
 source("4_common_methods/functions/load.R", encoding = "UTF-8")
 source("4_common_methods/functions/plot_style.R", encoding = "UTF-8")
 dir <- "7_study3/7-3-3_high_missing_rate"
@@ -26,4 +26,4 @@ p <- ggplot(D, aes(x = n, y = difference, colour = method_f, shape = method_f)) 
   scale_x_log10(breaks = study_ns, expand = expansion(mult = 0.1)) + scale_meth(c("pmm_d5", "pmm_adj")) +
   labs(x = "標本サイズ n", y = "ξ の完全データとの差（MCAR）") + base_theme +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1), panel.spacing.x = grid::unit(0.9, "lines"))
-save_figure(p, file.path(dir, "results", "figure13.png"), height = 9)
+save_figure(p, file.path(dir, "results", "figure12.png"), height = 9)
