@@ -1,5 +1,5 @@
-# 7-3 (3) 欠測率が高い場合の集計：Table 14、Figure 12 と、補正した標準PMMの ξn の平均
-#   使い方：Rscript 7_study3/7-3-3_high_missing_rate/02_summarise.R → results/table14.csv、figure12.png、mean_xi.csv
+# 7-3 (3) 欠測率が高い場合の集計：Table 15、Figure 12 と、補正した標準PMMの ξn の平均
+#   使い方：Rscript 7_study3/7-3-3_high_missing_rate/02_summarise.R → results/table15.csv、figure12.png、mean_xi.csv
 source("4_common_methods/functions/load.R", encoding = "UTF-8")
 source("4_common_methods/functions/plot_style.R", encoding = "UTF-8")
 dir <- "7_study3/7-3-3_high_missing_rate"
@@ -10,10 +10,10 @@ A <- raw %>% group_by(model, rate, n, method) %>%
   mutate(g = grp_of(model)) %>% group_by(g, rate, n, method) %>%
   summarise(across(c(difference, donor_distance, q_shared, released, mean_xi, mean_xi_corrected), mean), difference_mcse = mcse_avg(difference_mcse), .groups = "drop")
 message("ξ の差のモンテカルロ標準誤差の最大：", signif(max(A$difference_mcse), 2))
-t14 <- A %>% select(g, rate, n, method, difference, donor_distance, q_shared, released) %>%
+t15 <- A %>% select(g, rate, n, method, difference, donor_distance, q_shared, released) %>%
   pivot_wider(names_from = method, values_from = c(difference, donor_distance, q_shared, released)) %>% select(-released_pmm_d5) %>%
   select(g, rate, n, starts_with("difference"), starts_with("donor_distance"), starts_with("q_shared"), released_pmm_adj)
-write_csv(as.data.frame(t14), file.path(dir, "results", "table14.csv"))
+write_csv(as.data.frame(t15), file.path(dir, "results", "table15.csv"))
 
 # 本文：n = 100・欠測率 .8 では ξn の平均が負になる（重複なしPMMと、補正した標準PMM）
 mx <- A %>% select(g, rate, n, method, mean_xi, mean_xi_corrected) %>% pivot_wider(names_from = method, values_from = c(mean_xi, mean_xi_corrected)) %>%

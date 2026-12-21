@@ -65,7 +65,9 @@ truth_poisson <- function() {
   mFX <- sum(px * FXt)
   mFY <- sum(pY * FYt)
   rho <- (sum(J * outer(FXt, FYt)) - mFX * mFY) / sqrt((sum(px * FXt^2) - mFX^2) * (sum(pY * FYt^2) - mFY^2))
-  c(xi = xi, pearson = poisson_corr(b), spearman = rho)
+  my <- sum(pY * y)
+  c(xi = xi, pearson = poisson_corr(b), spearman = rho, mean_y = my, sd_y = sqrt(sum(pY * y^2) - my^2),
+    q90_y = y[which(cumsum(pY) >= 0.9)[1]], slope = (sum(J * outer(x, y)) - sum(px * x) * my) / (sum(px * x^2) - sum(px * x)^2))
 }
 
 res <- c(lapply(stats::setNames(nm = names(models)), truth_continuous), list(Poisson = truth_poisson()))

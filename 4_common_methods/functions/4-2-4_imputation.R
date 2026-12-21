@@ -139,7 +139,7 @@ impute_pmm_adj <- function(y, ry, x, d = 5L, random_ties = mice_fixed, reverse =
 }
 
 # ---- 手法の名前から呼ぶ ----
-#   *_x2：予測変数に X² を加えたもの（7-3 (5) の逆U字）、midastouch：9 章の比較
+#   *_x2：予測変数に X² を加えたもの（7-3 (5) の逆U字）
 impute <- function(method, y, ry, x) {
   switch(method,
     mean = impute_mean(y, ry),
@@ -153,7 +153,6 @@ impute <- function(method, y, ry, x) {
     mice_norm = impute_norm(y, ry, x),
     mice_norm_x2 = fill_values(y, ry, mice::mice.impute.norm(y, ry, cbind(x = x, x2 = x^2))),
     pmm_x2 = fill_values(y, ry, mice::mice.impute.pmm(y, ry, cbind(x = x, x2 = x^2), donors = 5L), by_value = TRUE),
-    midastouch = fill_values(y, ry, mice::mice.impute.midastouch(y, ry, matrix(x, ncol = 1, dimnames = list(NULL, "x"))), by_value = TRUE),
     stop("unknown method: ", method))
 }
 M_IMP <- 5L     # 代入データの数
@@ -162,4 +161,4 @@ K_TIE <- 10L    # 補正した標準PMMの s を求めるときの、X のタイ
 method_labels <- c(complete = "完全データ", listwise = "リストワイズ削除", mean = "平均値代入", regression = "回帰代入",
                    pmm_d1 = "標準PMM（d = 1）", pmm_d3 = "標準PMM（d = 3）", pmm_d5 = "標準PMM", pmm_d10 = "標準PMM（d = 10）", pmm_d20 = "標準PMM（d = 20）",
                    corrected = "補正した標準PMM", pmm_adj = "重複なしPMM", mice_norm = "ベイズ線形回帰", mice_norm_x2 = "ベイズ線形回帰（X²）",
-                   pmm_x2 = "標準PMM（X²）", midastouch = "midastouch")
+                   pmm_x2 = "標準PMM（X²）")

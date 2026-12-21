@@ -52,7 +52,8 @@ sum $P/04_summarise.R
 P=7_study3/7-3-2_other_estimands
 new $P/01_run_bootstrap_then_impute.R
 old $P/02_run_rank_correlations.R
-sum $P/03_summarise.R
+new $P/03_run_poisson_intervals.R
+sum $P/04_summarise.R
 P=7_study3/7-3-3_high_missing_rate
 old $P/01_run.R --part=main
 new $P/01_run.R --part=poisson_pmm
@@ -69,7 +70,4 @@ old 4_common_methods/4-2-6_subsample_size/01_run.R
 sum 4_common_methods/4-2-6_subsample_size/02_summarise.R
 sum 4_common_methods/4-2-7_random_numbers/correlation_between_models.R
 
-# 9 課題と展望
-new 9_midastouch/01_run.R
-sum 9_midastouch/02_summarise.R
 echo "done"

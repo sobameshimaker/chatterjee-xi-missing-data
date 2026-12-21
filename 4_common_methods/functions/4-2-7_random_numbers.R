@@ -8,7 +8,7 @@ fix_rng <- function() {
 }
 
 # 手法の番号
-method_no <- c(complete = 0L, listwise = 1L, pmm_d5 = 2L, pmm_adj = 3L, mice_norm = 4L, mice_norm_x2 = 5L, pmm_x2 = 6L, midastouch = 7L)
+method_no <- c(complete = 0L, listwise = 1L, pmm_d5 = 2L, pmm_adj = 3L, mice_norm = 4L, mice_norm_x2 = 5L, pmm_x2 = 6L)
 
 # 検討1と 7-3 (1)〜(3) の条件の番号：4 モデル × n × 欠測率（.3・.5）× 17 の欠測条件
 condition_no <- function(model, n, rate, cell_no) {
@@ -36,7 +36,7 @@ seed_pairs <- function(cond, method, j, rep_i) {
   stopifnot(cond >= 1, cond <= 544, method >= 0, method <= 7, j >= 0, j <= 5, rep_i >= 1, rep_i <= 1999)
   as.integer(980000000 + ((cond * 8 + method) * 6 + j) * 2000 + rep_i)
 }
-# 独自の条件の番号（99 以下）を使う計算のシード：7-3 (2)・(4)・(5)、9 章
+# 独自の条件の番号（99 以下）を使う計算のシード：7-3 (2)・(4)・(5)
 seed_section <- function(kind, cond, method, j, rep_i) {
   stopifnot(cond >= 1, cond <= 99, method >= 0, method <= 15, j >= 0, j <= 10, rep_i >= 1, rep_i <= 9999)
   base <- c(impute = 0, boot = 2e8, sub = 4e8, pairs = 6e8)[[kind]]
